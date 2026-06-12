@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Registro de viajes | Tu asistente de viajes inteligente</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div id="loader" class="loader-overlay">
+        <div class="spinner"></div>
+        <p><i class="fas fa-plane-departure"></i> Cargando tu viaje...</p>
+    </div>
+
+    <!-- MODAL REGISTRO -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-plane-departure modal-icon"></i>
+                <h2>Registro de viaje</h2>
+            </div>
+            <p>Completa tus datos para comenzar a planificar o inicia sesión si ya tienes cuenta.</p>
+            <div class="auth-switch" style="display: flex; gap: 10px; justify-content: center; margin-bottom: 15px;">
+                <button id="showRegisterSection" type="button" class="btn-secondary active" style="flex: 1;">Crear cuenta</button>
+                <button id="showLoginSection" type="button" class="btn-secondary" style="flex: 1;">Entrar</button>
+            </div>
+            <div id="authMessage" style="color: var(--text-secondary); margin-bottom: 15px; font-size: 0.95rem;">Regístrate con tu correo y contraseña para guardar favoritos.</div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Nombre completo</label>
+                    <input type="text" id="userName" required placeholder="Carlos Pérez">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Correo electrónico</label>
+                    <input type="email" id="userEmail" required placeholder="xavier@ejemplo.com">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-key"></i> Contraseña</label>
+                    <input type="password" id="userPassword" required placeholder="Ingresa una contraseña">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> País de residencia</label>
+                    <input type="text" id="userCountry" required placeholder="Colombia">
+                </div>
+                <button type="submit" class="btn-primary btn-block">
+                    <i class="fas fa-check-circle"></i> Crear cuenta
+                </button>
+            </form>
+            <form id="loginForm" class="hidden">
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Correo electrónico</label>
+                    <input type="email" id="loginEmail" required placeholder="xavier@ejemplo.com">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-key"></i> Contraseña</label>
+                    <input type="password" id="loginPassword" required placeholder="Ingresa tu contraseña">
+                </div>
+                <button type="submit" class="btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-plane-departure"></i>
+            <span>Registro de viajes</span>
+        </div>
+        <div class="nav-controls" style="display: flex; align-items: center; gap: 12px;">
+            <div class="account-actions" style="display: flex; gap: 8px;">
+                <button id="logoutBtn" class="btn-secondary btn-small hidden">Cerrar sesión</button>
+                <button id="deleteAccountBtn" class="btn-secondary btn-small hidden" style="background:#ef4444; color:white;">Eliminar cuenta</button>
+            </div>
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <label class="switch">
+                    <input type="checkbox" id="themeSwitch">
+                    <span class="slider"></span>
+                </label>
+                <i class="fas fa-moon"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- SIDEBAR IZQUIERDO -->
+        <aside class="sidebar">
+            <!-- Dashboard -->
+            <div class="card dashboard-card">
+                <h3><i class="fas fa-chart-line"></i> Mi Dashboard</h3>
+                <div class="dashboard-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-user-astronaut"></i>
+                        <div>
+                            <span class="stat-label">Viajero</span>
+                            <span class="stat-value" id="dashboardUserName">---</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-search-location"></i>
+                        <div>
+                            <span class="stat-label">Países visitados</span>
+                            <span class="stat-value" id="dashboardQueries">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-heart"></i>
+                        <div>
+                            <span class="stat-label">Destinos favoritos</span>
+                            <span class="stat-value" id="dashboardFavCountries">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-star-of-life"></i>
+                        <div>
+                            <span class="stat-label">Atracciones guardadas</span>
+                            <span class="stat-value" id="dashboardFavAttractions">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Destinos Favoritos -->
+            <div class="card favorites-card">
+                <h3><i class="fas fa-heart"></i> Destinos Favoritos</h3>
+                <div id="favoritesList" class="favorites-container">
+                    <div class="empty-state">
+                        <i class="fas fa-heart-broken"></i>
+                        <p>No hay destinos favoritos</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historial -->
+            <div class="card history-card">
+                <h3><i class="fas fa-history"></i> Historial de Consultas</h3>
+                <div id="historyList" class="history-container">
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <p>No hay consultas recientes</p>
+                    </div>
+                </div>
+                <button id="clearHistoryBtn" class="btn-secondary btn-small">
+                    <i class="fas fa-trash-alt"></i> Limpiar historial
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content">
+            <!-- Buscador -->
+            <div class="card search-card">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="countrySearch" placeholder="¿A dónde quieres viajar? Ej: Francia, Japón, Colombia, Italia...">
+                    <button id="searchBtn" class="btn-primary">
+                        <i class="fas fa-plane"></i> Explorar
+                    </button>
+                </div>
+                <div class="suggestions">
+                    <span>Sugerencias:</span>
+                    <button class="suggestion-btn" data-country="El Salvador">🇸🇻 El Salvador</button>
+                    <button class="suggestion-btn" data-country="Japón">🇯🇵 Japón</button>
+                    <button class="suggestion-btn" data-country="Italia">🇮🇹 Italia</button>
+                    <button class="suggestion-btn" data-country="Colombia">🇨🇴 Colombia</button>
+                    <button class="suggestion-btn" data-country="Australia">🇦🇺 Australia</button>
+                </div>
+            </div>
+
+            <!-- Información del País -->
+            <div class="card country-card" id="countryCard" style="display: none;">
+                <div class="country-header">
+                    <img id="countryFlag" class="country-flag" src="" alt="Bandera">
+                    <div class="country-title">
+                        <h2 id="countryName">---</h2>
+                        <p id="countryNativeName"></p>
+                    </div>
+                </div>
+                <div class="country-grid">
+                    <div class="info-row">
+                        <i class="fas fa-building"></i>
+                        <span class="info-label">Capital:</span>
+                        <span class="info-value" id="capital">---</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-globe-americas"></i>
+                        <span class="info-label">Región:</span>
+                        <span class="info-value" id="region">---</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-map"></i>
+                        <span class="info-label">Subregión:</span>
+                        <span class="info-value" id="subregion">---</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-coins"></i>
+                        <span class="info-label">Moneda:</span>
+                        <span class="info-value" id="currency">---</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-language"></i>
+                        <span class="info-label">Idioma:</span>
+                        <span class="info-value" id="language">---</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-users"></i>
+                        <span class="info-label">Población:</span>
+                        <span class="info-value" id="population">---</span>
+                    </div>
+                </div>
+                <button id="saveFavoriteBtn" class="btn-favorite">
+                    <i class="far fa-heart"></i> Guardar destino favorito
+                </button>
+            </div>
+
+            <!-- Clima -->
+            <div class="card weather-card" id="weatherCard" style="display: none;">
+                <h3><i class="fas fa-cloud-sun"></i> Clima Actual</h3>
+                <div id="weatherInfo" class="weather-content">
+                    <div class="weather-loading">Cargando clima...</div>
+                </div>
+            </div>
+
+            <!-- Conversor de Moneda -->
+            <div class="card currency-card" id="currencyCard" style="display: none;">
+                <h3><i class="fas fa-exchange-alt"></i> Conversor de Moneda</h3>
+                <div class="converter-box">
+                    <div class="converter-input-group">
+                        <label>Cantidad</label>
+                        <input type="number" id="amountInput" value="100" step="any">
+                    </div>
+                    <div class="converter-input-group">
+                        <label>Convertir desde</label>
+                        <select id="fromCurrency">
+                            <option value="USD">💵 Dólar (USD)</option>
+                            <option value="EUR">💶 Euro (EUR)</option>
+                            <option value="GBP">💷 Libra (GBP)</option>
+                            <option value="COP">💰 Peso Colombiano (COP)</option>
+                        </select>
+                    </div>
+                    <div class="converter-input-group">
+                        <label>Moneda local del país</label>
+                        <input type="text" id="toCurrency" readonly placeholder="Selecciona un país">
+                    </div>
+                    <button id="convertBtn" class="btn-primary">
+                        <i class="fas fa-calculator"></i> Convertir
+                    </button>
+                </div>
+                <div id="conversionResult" class="conversion-result" style="display: none;"></div>
+            </div>
+
+            <!-- Atracciones Turísticas -->
+            <div class="card attractions-card" id="attractionsCard" style="display: none;">
+                <h3><i class="fas fa-landmark"></i> Atracciones Turísticas</h3>
+                <div id="attractionsList" class="attractions-grid">
+                    <div class="loading-spinner">Buscando lugares increíbles...</div>
+                </div>
+            </div>
+
+            <!-- Atracciones Favoritas -->
+            <div class="card fav-attractions-card">
+                <h3><i class="fas fa-star"></i> Mis Atracciones Favoritas</h3>
+                <div id="favAttractionsList" class="attractions-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-star-of-life"></i>
+                        <p>No hay atracciones favoritas</p>
+                        <small>Guarda atracciones durante tu búsqueda</small>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/countries.js"></script>
+    <script src="js/weather.js"></script>
+    <script src="js/currency.js"></script>
+    <script src="js/tourism.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
